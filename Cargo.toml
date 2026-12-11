@@ -1,6 +1,6 @@
 [package]
 name = "maolan-trainer"
-version = "0.0.1"
+version = "0.0.2"
 edition = "2024"
 description = "Pure Rust trainer for NAM-compatible audio models"
 authors = ["Maolan Team"]

@@ -2,8 +2,9 @@ use anyhow::Result;
 
 use super::nam_format::NamFile;
 use super::{
-    Architecture, Args, SplitPair, export_convnet, export_linear, export_lstm, export_wavenet,
-    init_backend, train_linear, train_simple_convnet, train_simple_lstm, train_simple_wavenet,
+    Architecture, Args, SplitPair, export_channelized_wavenet, export_convnet, export_linear,
+    export_lstm, export_wavenet, init_backend, train_channelized_wavenet, train_linear,
+    train_simple_convnet, train_simple_lstm, train_simple_wavenet,
 };
 
 /// Dispatches training and export for the selected architecture.
@@ -43,7 +44,11 @@ pub(crate) fn train_and_export(
             );
             anyhow::ensure!(split.len() == 1, "WaveNet Vulkan requires one audio pair");
             if args.convnet_channels > 1 || !args.packed_widths.is_empty() {
-                anyhow::bail!("WaveNet Vulkan currently requires one channel and no packed widths");
+                let model = train_channelized_wavenet(split, args)?;
+                Ok((
+                    export_channelized_wavenet(&model, &split[0].pair, args)?,
+                    "WaveNet",
+                ))
             } else {
                 let model = train_simple_wavenet(split, args)?;
                 Ok((export_wavenet(&model, &split[0].pair, args), "WaveNet"))

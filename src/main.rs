@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, bail};
 use bytemuck::{Pod, Zeroable, cast_slice};
-use clap::{Parser, ValueEnum};
+use clap::{Args as ClapArgs, Parser, ValueEnum};
 use rand::rngs::StdRng;
 use rand::{RngExt, SeedableRng};
 use serde::{Deserialize, Serialize};
@@ -131,6 +131,26 @@ struct A2DataChecks {
 struct Args {
     #[command(flatten)]
     capture: capture::Capture,
+    #[command(flatten)]
+    training: TrainingArgs,
+}
+
+impl std::ops::Deref for Args {
+    type Target = TrainingArgs;
+
+    fn deref(&self) -> &Self::Target {
+        &self.training
+    }
+}
+
+impl std::ops::DerefMut for Args {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.training
+    }
+}
+
+#[derive(ClapArgs, Debug)]
+struct TrainingArgs {
     #[arg(long)]
     input_wav: Option<PathBuf>,
     #[arg(long)]
@@ -196,6 +216,26 @@ struct Args {
     final_eval_only: bool,
     #[arg(long)]
     quiet_batch_log: bool,
+    #[command(flatten)]
+    advanced: AdvancedArgs,
+}
+
+impl std::ops::Deref for TrainingArgs {
+    type Target = AdvancedArgs;
+
+    fn deref(&self) -> &Self::Target {
+        &self.advanced
+    }
+}
+
+impl std::ops::DerefMut for TrainingArgs {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.advanced
+    }
+}
+
+#[derive(ClapArgs, Debug)]
+struct AdvancedArgs {
     #[arg(long)]
     epoch: Option<usize>,
 
