@@ -1,0 +1,24 @@
+{
+  "version": "0.7.0",
+  "architecture": "Linear",
+  "config": {
+    "receptive_field": 2,
+    "bias": true
+  },
+  "weights": [
+    1.0,
+    -0.5,
+    0.25
+  ],
+  "sample_rate": 48000.0,
+  "metadata": {
+    "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 26,
+      "hour": 0,
+      "minute": 0,
+      "second": 0
+    }
+  }
+}
