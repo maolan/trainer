@@ -283,7 +283,7 @@ struct AdvancedArgs {
     calibration_target_rms: f32,
     #[arg(long, default_value_t = false)]
     detect_input_version: bool,
-    #[arg(long, default_value_t = false)]
+    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
     a2_mode: bool,
     #[arg(long, value_enum, default_value_t = A2Architecture::Standard)]
     a2_architecture: A2Architecture,
@@ -8847,6 +8847,15 @@ mod tests {
         assert!(first.iter().all(|start| *start >= 2 && *start + 2 <= 12));
         assert!(super::sequence_batch_output_starts(0, 12, 3, 2, 8, &mut first_rng).is_err());
         assert!(super::sequence_window(&pair, 1, 3, 2).is_err());
+    }
+
+    #[test]
+    fn a2_mode_is_enabled_by_default_and_can_be_disabled() {
+        let args = Args::parse_from(["trainer", "--output-nam", "test.nam"]);
+        assert!(args.a2_mode);
+
+        let args = Args::parse_from(["trainer", "--output-nam", "test.nam", "--a2-mode", "false"]);
+        assert!(!args.a2_mode);
     }
 
     #[test]

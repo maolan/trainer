@@ -4,7 +4,7 @@ Pure Rust trainer that fits NAM-compatible models from WAV pair(s) and exports `
 
 ## A2-focused capabilities
 
-- `--a2-mode`: enables A2 default trainer presets (longer run + windowing defaults).
+- A2 trainer presets (longer run + windowing defaults) are enabled by default; use `--a2-mode false` for legacy training or hardware capture.
 - `--a2-strict`: enforces strict A2 checks (48kHz, min length, Proteus-like detection).
 - `--detect-input-version`: strong + weak version/hash detection (v1/v1.1/v2/v3/proteus patterns).
 - `--run-calibration --calibration-mode none|rms|rms-dc-block --calibration-target-rms <f>`.
@@ -49,6 +49,7 @@ that pair. For example:
 
 ```sh
 trainer --input-wav T3K-sweep-v3.wav --output-wav amp-return.wav \
+  --a2-mode false \
   --output-device /dev/dsp5 --output-channel 3 \
   --input-device /dev/dsp5 --input-channel 4 \
   --architecture wavenet --device vulkan --output-nam amp.nam
@@ -62,3 +63,4 @@ the sweep starts. Input and output latencies are summed. On the T3K v3 sweep,
 the two timing pulses refine the offset for the actual stream start.
 The return WAV already includes this timing correction. To train another
 model from the same take, pass both WAV paths and omit the device options.
+

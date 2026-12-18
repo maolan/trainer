@@ -1,0 +1,383 @@
+.TH MAOLAN-TRAINER 1 "2026-12-18" "maolan-trainer" "User Commands"
+.SH NAME
+maolan-trainer \- train NAM-compatible audio models from WAV pairs
+.SH SYNOPSIS
+.B maolan-trainer
+.BI \-\-input-wav " path"
+.BI \-\-output-wav " path"
+.BI \-\-output-nam " path"
+.RI [ options ]
+.br
+.B maolan-trainer
+.BI \-\-pairs-manifest " path"
+.BI \-\-output-nam " path"
+.RI [ options ]
+.SH DESCRIPTION
+.B maolan-trainer
+fits Linear, ConvNet, LSTM, and WaveNet models from pairs of mono WAV files and
+exports NAM-compatible
+.B .nam
+files.
+Training uses Vulkan by default; select
+.B \-\-device cpu
+when Vulkan is unavailable.
+.PP
+Use either one explicit input/output WAV pair or a JSON pairs manifest.
+A manifest has a top-level
+.B pairs
+array whose entries contain
+.B input_wav
+and
+.B output_wav
+paths.
+The trainer also writes a diagnostics JSON report next to the exported model.
+.PP
+On FreeBSD, device and channel options can play the input WAV through OSS and
+record the amplifier return before training.
+The output WAV must not already exist in capture mode.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Print command-line help and exit.
+.TP
+.B \-V, \-\-version
+Print version information and exit.
+.SS Input and output
+.TP
+.BI \-\-input-wav " path"
+Set the dry input WAV path.
+Required together with
+.B \-\-output-wav
+unless a pairs manifest is supplied.
+.TP
+.BI \-\-output-wav " path"
+Set the processed output WAV path, or the new capture destination.
+.TP
+.BI \-\-pairs-manifest " path"
+Load multiple WAV pairs from a JSON manifest.
+Cannot be combined with explicit input and output WAV options.
+.TP
+.BI \-\-output-nam " path"
+Set the exported NAM model path.
+This option is required.
+.TP
+.BI \-\-trainer-config " path"
+Override core training values from a JSON configuration file.
+.TP
+.BI \-\-architecture " linear|convnet|lstm|wavenet"
+Select the model architecture.
+The default is
+.BR linear .
+.TP
+.BI \-\-device " vulkan|cpu"
+Select the training device.
+The default is
+.BR vulkan .
+.SS FreeBSD capture
+.TP
+.BI \-\-input-device " path"
+Set the OSS recording device and enable hardware capture.
+Requires the output device, both channel numbers, and both WAV paths.
+.TP
+.BI \-\-output-device " path"
+Set the OSS device used to play the dry sweep.
+.TP
+.BI \-\-input-channel " number"
+Set the one-based physical recording channel.
+.TP
+.BI \-\-output-channel " number"
+Set the one-based physical playback channel.
+.TP
+.BI \-\-period-frames " number"
+Set the OSS period used to match the saved calibration.
+The default is 256 and the supported range is 1 through 8192.
+.TP
+.BI \-\-maolan-config " path"
+Override the default Maolan configuration path.
+.SS Optimization
+.TP
+.BI \-\-loss " mse|esr"
+Select mean squared error or error-to-signal ratio loss.
+The default is
+.BR mse .
+.TP
+.BI \-\-optimizer " sgd|adam"
+Select the optimizer.
+The default is
+.BR sgd .
+.TP
+.BI \-\-lr-schedule " constant|cosine|exponential"
+Select the learning-rate schedule.
+The default is
+.BR constant .
+.TP
+.BI \-\-steps " integer"
+Set the number of training steps.
+The default is 100000.
+.TP
+.BI \-\-epoch " integer"
+Set the epoch count, deriving the step count from the evaluation interval.
+The value must be at least 1.
+.TP
+.BI \-\-batch-size " integer"
+Set the batch size.
+The default is 256.
+.TP
+.BI \-\-sequence-output-size " integer"
+Set the number of sequential outputs per sampled sequence.
+The default is 1.
+.TP
+.BI \-\-learning-rate " float"
+Set the initial learning rate.
+The default is 0.0005.
+.TP
+.BI \-\-min-learning-rate " float"
+Set the lower learning-rate bound.
+The default is 0.
+.TP
+.BI \-\-lr-decay " float"
+Set the exponential learning-rate decay.
+The default is 0.007.
+.TP
+.BI \-\-warmup-steps " integer"
+Set the number of learning-rate warmup steps.
+The default is 0.
+.TP
+.BI \-\-weight-decay " float"
+Set optimizer weight decay.
+The default is 0.
+.TP
+.BI \-\-momentum " float"
+Set SGD momentum.
+The default is 0.
+.TP
+.BI \-\-grad-clip " float"
+Set the absolute gradient clipping threshold; 0 disables clipping.
+.TP
+.BI \-\-seed " integer"
+Set the random seed.
+The default is 42.
+.TP
+.BI \-\-log-every " integer"
+Set the logging interval in steps.
+The default is 10000.
+.TP
+.B \-\-quiet-batch-log
+Suppress per-batch callback logs.
+.TP
+.BI \-\-logger-backend " console|jsonl|both"
+Select the callback logging backend.
+The default is
+.BR console .
+.TP
+.BI \-\-logger-jsonl-path " path"
+Set the JSON Lines log destination.
+.TP
+.BI \-\-deterministic-lifecycle " true|false"
+Enable deterministic callback ordering.
+The default is true.
+.SS Dataset and validation
+.TP
+.BI \-\-taps " integer"
+Set the Linear model tap count.
+The default is 256 and the minimum is 2.
+.TP
+.BI \-\-val-fraction " float"
+Set the fraction of trainable samples reserved for validation.
+The default is 0.1.
+.TP
+.BI \-\-window-size " integer"
+Set the training window size; 0 disables windowing.
+.TP
+.BI \-\-window-hop " integer"
+Set the training window hop.
+Requires a nonzero window size.
+.TP
+.BI \-\-early-stop-patience " integer"
+Set the number of stale evaluations before early stopping.
+The default is 8.
+.TP
+.BI \-\-early-stop-min-delta " float"
+Set the minimum validation improvement.
+The default is 0.000001.
+.TP
+.BI \-\-eval-every-steps " integer"
+Set the validation interval; 0 uses the final-step behavior.
+.TP
+.B \-\-final-eval-only
+Run validation only at the final step.
+.TP
+.BI \-\-threshold-esr " float"
+Set the validation ESR stopping threshold.
+.TP
+.BI \-\-user-latency " samples"
+Set a manual input/output latency correction.
+.TP
+.BI \-\-allow-unequal-lengths " true|false"
+Truncate a WAV pair to its shorter length.
+The default is true.
+.TP
+.BI \-\-input-gain " dB"
+Apply gain to the dry input before training.
+The default is 0 dB.
+.SS Checkpoints
+.TP
+.BI \-\-checkpoint-path " path"
+Set the checkpoint file path.
+.TP
+.BI \-\-checkpoint-every " integer"
+Set the checkpoint interval in steps; 0 disables periodic checkpoints.
+.TP
+.B \-\-resume-checkpoint
+Resume model and optimizer state from the checkpoint.
+.SS Model configuration
+.TP
+.BI \-\-convnet-blocks " integer"
+Set the ConvNet or WaveNet block count.
+The default is 1.
+.TP
+.BI \-\-convnet-channels " integer"
+Set the ConvNet or WaveNet channel count.
+The default is 1.
+.TP
+.BI \-\-convnet-groups " integer"
+Set the ConvNet convolution group count.
+The default is 1.
+.TP
+.BI \-\-convnet-batchnorm " true|false"
+Enable ConvNet batch normalization.
+The default is false.
+.TP
+.BI \-\-convnet-tanh " true|false"
+Enable the ConvNet tanh activation.
+The default is false.
+.TP
+.BI \-\-packed-widths " list"
+Set comma-separated, strictly increasing packed WaveNet widths.
+The final width must equal the channel count.
+.TP
+.BI \-\-lstm-hidden " integer"
+Set the LSTM hidden size.
+The default is 16.
+.TP
+.BI \-\-lstm-layers " integer"
+Set the LSTM layer count.
+The default is 1.
+.TP
+.BI \-\-unroll-steps " integer"
+Set the LSTM recurrent unroll length.
+The default is 16.
+.TP
+.BI \-\-lstm-burn-in " integer"
+Set the LSTM burn-in sample count.
+The default is 0.
+.SS A2 and calibration
+.TP
+.BI \-\-a2-mode " true|false"
+Enable A2 training presets, input detection, and latency analysis.
+The default is true; use false for legacy training or hardware capture.
+.TP
+.BI \-\-a2-architecture " standard|lite|feather|nano"
+Select the A2 preset size.
+The default is
+.BR standard .
+.TP
+.B \-\-a2-strict
+Enforce strict A2 sample-rate, duration, input-pattern, and data checks.
+.TP
+.BI \-\-a2-min-snr-db " float"
+Set the minimum strict A2 signal-to-noise ratio.
+The default is 18 dB.
+.TP
+.BI \-\-a2-max-dc-offset " float"
+Set the maximum strict A2 DC offset.
+The default is 0.02.
+.TP
+.B \-\-ignore-data-checks
+Bypass input silence and A2 data-check failures.
+.TP
+.B \-\-detect-input-version
+Detect known NAM and Proteus input recordings using file and segment hashes.
+.TP
+.B \-\-run-calibration
+Apply input calibration before training.
+.TP
+.BI \-\-calibration-mode " none|rms|rms-dc-block"
+Select input calibration behavior.
+The default is
+.BR rms-dc-block .
+.TP
+.BI \-\-calibration-target-rms " float"
+Set the calibration target RMS.
+The default is 0.15.
+.TP
+.BI \-\-input-level-dbu " float"
+Record the input level in exported metadata.
+.TP
+.BI \-\-output-level-dbu " float"
+Record the output level in exported metadata.
+.TP
+.BI \-\-loudness " float"
+Record the loudness value in exported metadata.
+.SS Loss extensions
+.TP
+.BI \-\-loss-mask-first " samples"
+Exclude initial samples from the loss.
+The default is 0.
+.TP
+.BI \-\-loss-pre-emph-weight " float"
+Set the pre-emphasized loss weight.
+The default is 0.
+.TP
+.BI \-\-loss-pre-emph-coef " float"
+Set the pre-emphasis coefficient.
+The default is 0.85.
+.TP
+.BI \-\-loss-dc-weight " float"
+Set the DC loss weight.
+The default is 0.
+.TP
+.B \-\-fit-mrstft
+Request multi-resolution STFT fitting.
+This is currently rejected by the scalar trainer.
+.SH EXAMPLES
+Train a WaveNet model from an existing WAV pair:
+.PP
+.nf
+.RS
+maolan-trainer --input-wav dry.wav --output-wav amp.wav \\
+  --architecture wavenet --output-nam amp.nam
+.RE
+.fi
+.PP
+Capture and train on FreeBSD using calibrated OSS devices:
+.PP
+.nf
+.RS
+maolan-trainer --input-wav T3K-sweep-v3.wav --output-wav amp-return.wav \\
+  --a2-mode false \\
+  --output-device /dev/dsp5 --output-channel 3 \\
+  --input-device /dev/dsp5 --input-channel 4 \\
+  --architecture wavenet --output-nam amp.nam
+.RE
+.fi
+.SH FILES
+.TP
+.I ~/.config/maolan/daw/config.toml
+Default Maolan OSS calibration configuration used for hardware capture.
+.TP
+.I model.diagnostics.json
+Diagnostics report written beside an exported model named
+.IR model.nam .
+.SH NOTES
+WAV files must be mono and have matching sample rates.
+The simplified trainer requires 48 kHz input outside A2 mode.
+WaveNet supports a maximum receptive field of 1024 samples.
+Hardware capture requires FreeBSD OSS and a matching exclusive asynchronous
+32-bit, two-period calibration.
+.SH SEE ALSO
+Project documentation:
+.UR https://doc.maolan.rs
+.UE
+.SH AUTHORS
+Maolan Team <studio@maolan.rs>
